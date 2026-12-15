@@ -1,0 +1,12 @@
+{
+  "verifier": "<你的 actor id>",
+  "code_object_sha256": "<与交接逐字相同,并且是你自己重算过的>",
+  "hidden_gate": "PASS",
+  "valid": true,
+  "buckets": {
+    "<bucket 名>": {"native_latency_ns": 0, "mono_latency_ns": 0, "measurement_log": "records/evidence/r1/<bucket>.perftest.log"}
+  },
+  "method_basis": ["gemm:02-performance-and-bound#1.4", "profiling:benchmarking_methodology#0"],
+  "device": "<HIP 设备号, 满载 SCLK>",
+  "deviations": []
+}

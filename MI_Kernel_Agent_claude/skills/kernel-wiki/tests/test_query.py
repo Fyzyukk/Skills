@@ -1,0 +1,71 @@
+"""CPU-only tests for scripts/query.py. Run: python3 skills/kernel-wiki/tests/test_query.py -v"""
+import json, os, subprocess, sys, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def q(*args):
+    r = subprocess.run([sys.executable, "-I", "scripts/query.py", *args], cwd=ROOT, capture_output=True, text=True)
+    return r.returncode, (json.loads(r.stdout) if r.stdout.strip().startswith("{") else r.stdout)
+
+
+class T(unittest.TestCase):
+    def test_validate_clean(s):
+        rc, d = q("--validate")
+        s.assertEqual((rc, d["errors"], d["unresolved_references"]), (0, [], []), d)
+        s.assertGreater(d["pages"], 100)
+
+    def test_ledger_call_shape(s):
+        """Exactly what loop_cli.py runs; the ledger refuses rc != 0, short output, [] and {}."""
+        rc, d = q("LDS bandwidth", "--arch", "mi355", "--json")
+        s.assertEqual(rc, 0); s.assertEqual(d["arch"], "mi355")
+        top = d["results"][0]
+        s.assertEqual(top["id"], "gemm:01-hardware-model#2")
+        s.assertIn("256 B/cycle/CU", top["text"])
+        for k in ("id", "title", "path", "lines", "confidence", "score", "text"): s.assertIn(k, top)
+        s.assertTrue(os.path.isfile(os.path.join(ROOT, "..", top["path"])))
+
+    def test_english_query_reaches_chinese_page(s):
+        rc, d = q("stop condition", "--json")
+        s.assertEqual(d["results"][0]["id"], "gemm:09-optimization-loop#7")
+
+    def test_arch_alias_and_cross_arch_refusal(s):
+        s.assertEqual(q("LDS", "--arch", "gfx950", "--json")[1]["arch"], "mi355")
+        rc, d = q("LDS", "--arch", "mi400", "--json")
+        s.assertEqual(rc, 2); s.assertFalse(d["ok"]); s.assertIn("Cross-arch", d["error"])
+
+    def test_nothing_found_is_an_error_not_an_empty_answer(s):
+        rc, d = q("zzqqxxnotaword", "--json")
+        s.assertEqual(rc, 1); s.assertFalse(d["ok"])
+
+    def test_page_forms(s):
+        ids = lambda *a: [r["id"] for r in q(*a, "--json")[1]["results"]]
+        want = ["gemm:04-pipeline-scheduling#3.3"]
+        s.assertEqual(ids("page: 04 §3.3"), want)
+        s.assertEqual(ids("page:04#3.3"), want)
+        s.assertEqual(ids("--page", "gemm:04-pipeline-scheduling#3.3"), want)
+        s.assertEqual(len(ids("page:04#3")), 6)                       # a parent section brings 3.1 .. 3.5 with it
+        rc, d = q("--page", "05", "--json")
+        s.assertEqual(d["results"][0]["id"], "gemm:05-lds-bank-conflict#0"); s.assertGreater(len(d["sections"]), 5)
+        s.assertEqual(q("page:99#1", "--json")[0], 1)
+
+    def test_symptom_lookup_resolves_references(s):
+        rc, d = q("symptom: ds_read_b128 普遍慢", "--json")
+        s.assertEqual(rc, 0)
+        s.assertIn("bank conflict", d["results"][0]["cause"])
+        s.assertIn("gemm:05-lds-bank-conflict#0", d["results"][0]["see"])
+        s.assertTrue(d["pages"])
+        rc, d = q("--symptom", "barrier 前没等 LDS", "--json")
+        s.assertIn("gemm:04-pipeline-scheduling#7", [x for r in d["results"] for x in r["see"]])
+
+    def test_caveats_surface(s):
+        rc, d = q("page:05#2.1", "--json")
+        s.assertIn("推断", d["results"][0]["confidence"]["caveats"])
+
+    def test_fenced_hash_lines_are_not_headings(s):
+        rc, out = q("--list")
+        s.assertNotIn("默认只 trace", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

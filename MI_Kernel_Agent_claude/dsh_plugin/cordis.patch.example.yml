@@ -1,0 +1,44 @@
+﻿# Example rows for a DSH 0.2.1 profile cordis.patch.yml (e.g. ~/.dsh/profiles/web/cordis.patch.yml).
+# Copy the parts you need; see dsh_plugin/README.md for the full install steps.
+# Prerequisite: the three Agent Teams packages in the profile must match the DSH host version.
+
+# Agent Teams (packages must be the same version as the host)
+- insert:
+    - name: '@deepseek-ai/dsh-experimental-agent-team'
+    - name: '@deepseek-ai/dsh-experimental-tool-agent-team'
+    - name: '@deepseek-ai/dsh-experimental-client-ui-agent-team'
+
+# DSH git worktree SERVICE (sandboxed git, hooks/filters disabled) used by mi_candidate_pipeline.
+# Do NOT mount @deepseek-ai/dsh-experimental-tool-worktree (the create_worktree model tool).
+- insert:
+    - id: worktree
+      name: '@deepseek-ai/dsh-experimental-worktree'
+      config:
+        directory: worktrees          # -> <repo>/worktrees/mi/<candidate>
+
+# MI Kernel Agent team plugin: absolute path, forward slashes
+- insert:
+    - id: mi-kernel-team
+      name: '<path-to>/MI_Kernel_Agent/dsh_plugin/index.mjs'
+      config:
+        autoDispatch: true            # false: work context + Lead tools only
+        enforceWriteScopes: true      # teammate + its subagents: write/edit only inside their in-progress task write_scopes
+        teammateMessages: lead-only   # teammates message only the Lead (and their own subagents); 'any' disables
+        maxDebugRounds: 2             # mi_correctness_debug_round budget per candidate
+        minDesignFamilies: 4          # mi_design_round: considered families (rejected count)
+        minDesignAxes: 3              # mi_design_round: distinct axes
+        minIdeationSubagents: 3       # mi_design_round: subagents the Architect must start (0 = no check)
+        intakeGate: true              # sessions whose human launch message has MI-INTAKE: Lead builds nothing before the human's 'MI-G0G1-APPROVED: <revisions>'
+        intakeRootSessionIds: []      # force the intake gate for these roots even without the marker
+        worktreeDirectory: worktrees  # fallback pool when the DSH worktree service is not mounted
+        maxContextItems: 12
+        # Team scope: a Team opts in when its board has an mi-owner:/mi-stage: task, or is listed here.
+        includeRootSessionIds: []     # enforce from the start (before the first mi task)
+        excludeRootSessionIds: []     # never touch these Teams (e.g. a task with its own continuity plugin)
+# Editing index.mjs/policy.mjs requires a DSH Web restart (Node caches ES modules).
+
+# Let teammates fan out with `subagent`: Lead(0) -> teammate(1) -> child(2)
+- id: subagent
+  config:
+    maxDepth: 2
+    maxActiveSubagents: 40     # shared by one Lead's whole tree; at capacity new starts fail immediately

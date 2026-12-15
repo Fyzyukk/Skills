@@ -1,0 +1,16 @@
+﻿# LEGACY (DSH 0.1.x): do not mount on DSH 0.2.1. Use dsh_plugin (see its README).
+# Example ONLY. Do not mount globally or against an uninitialized task.
+# Complete G0/G1, create the private task files, run seal.mjs init, then
+# insert this plugin into the *dedicated* MI task profile with these two
+# absolute paths. Existing Web sessions are not modified by this file.
+# The approval file must include "Autonomous CPU delegation: APPROVED
+# run=<run-id>" and the Lead board/role planned ledgers must be sealed.
+# autoDispatch stays opt-in: do not paste into a shared or existing GUI profile.
+- insert:
+    - id: mi-kernel-continuity-guard
+      name: '<REPO>/agent/runtime/dsh-plugin.mjs'
+      config:
+        taskRoot: 'C:/approved/private/MI-task-root'
+        sessionWorkspace: 'C:/approved/MI-task-workspace'
+        autoDispatch: true # only in an approved dedicated CPU-only exploration run
+        maxAutoChildrenPerStep: 2

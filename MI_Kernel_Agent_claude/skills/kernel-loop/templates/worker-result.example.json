@@ -1,0 +1,9 @@
+{
+  "summary": "<方向、改了什么、结论(支持 / 证伪),带数字>",
+  "direction": "<登记时的方向>",
+  "kernel_commit": "<commit 或 diff 路径>",
+  "code_object_sha256": "<sha256>",
+  "g1": "<check_build_info / co_inspect 的结果>",
+  "measured": "<量到的数和范围;没量就写没量>",
+  "wiki_basis": [{"page": "<页面 ID>", "caveats": [], "fact": "<用到的原话或数>", "conflict": "none"}]
+}

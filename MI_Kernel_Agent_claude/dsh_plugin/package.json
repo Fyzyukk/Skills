@@ -1,0 +1,15 @@
+{
+  "name": "mi-kernel-team-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "scripts": {
+    "test": "node --test plugin.test.mjs round-loop.test.mjs round-tools.test.mjs optimizer-rotation.test.mjs round-progress.test.mjs loop-automation.test.mjs bootstrap-round.test.mjs frozen-candidates.test.mjs estimate-gates.test.mjs",
+    "test:portable": "node --test loop-cli.test.mjs loop-driver.test.mjs"
+  },
+  "description": "MI Kernel Agent team glue for DSH 0.2.1 Agent Teams: ready-task auto-dispatch, per-member work context, candidate pipeline tasks.",
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0"
+  }
+}

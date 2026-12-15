@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bin/lc *)",
+      "Bash(python3 skills/kernel-wiki/scripts/query.py *)",
+      "Bash(python3 skills/mi355-gemm-optimization/scripts/gemm_roofline.py *)",
+      "Bash(python3 skills/mi355-gemm-optimization/scripts/check_build_info.py *)",
+      "Bash(python3 skills/mi355-gemm-optimization/scripts/co_inspect.py *)",
+      "Bash(python3 skills/mi355-gemm-optimization/scripts/opus_raw_audit.py *)",
+      "Bash(python3 skills/mi355-gemm-optimization/scripts/att_summary.py *)"
+    ],
+    "deny": [
+      "Edit(tasks/**/records/single-loop/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Grep|Glob|AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/loop_gate.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/loop_stop.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

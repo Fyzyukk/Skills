@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "hosts file for agent/loop/portable-py/loop_driver.py: one fresh `claude -p` process per actor, prompt on stdin. NOT run with real Claude sessions yet: check every flag with `claude --help` on your version.",
+    "Keys under models must equal the loop config's provider/model exactly. model_arg is what --model receives.",
+    "cwd must be THIS checkout (so .claude/agents, .claude/settings.json hooks and bin/lc resolve), not the task root. Replace /ABS/PATH/TO/REPO.",
+    "--agent runs the process as that .claude/agents definition, so the gate hook sees agent_type and applies the role rules.",
+    "The allowed tools are the actor's real authority: add the build / test / rocprofv3 commands the human approved at intake, nothing wider. Do not replace this list with a skip-all-permissions flag."
+  ],
+  "models": {
+    "anthropic/fable": {
+      "command": ["claude", "-p", "--agent", "kernel-optimizer", "--model", "{model_arg}",
+                  "--permission-mode", "acceptEdits",
+                  "--allowedTools", "Read,Grep,Glob,Edit,Write,Agent,Skill,Bash(bin/lc *),Bash(python3 skills/*),Bash(git *)",
+                  "--disallowedTools", "AskUserQuestion",
+                  "--output-format", "json"],
+      "model_arg": "fable",
+      "cwd": "/ABS/PATH/TO/REPO",
+      "timeout_s": 14400
+    },
+    "anthropic/sonnet": {
+      "command": ["claude", "-p", "--agent", "kernel-verifier", "--model", "{model_arg}",
+                  "--permission-mode", "acceptEdits",
+                  "--allowedTools", "Read,Grep,Glob,Write,Skill,Bash(bin/lc *),Bash(python3 skills/*),Bash(sha256sum *)",
+                  "--disallowedTools", "AskUserQuestion,Agent,Edit,NotebookEdit",
+                  "--output-format", "json"],
+      "model_arg": "sonnet",
+      "cwd": "/ABS/PATH/TO/REPO",
+      "timeout_s": 7200
+    }
+  }
+}

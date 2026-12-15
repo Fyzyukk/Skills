@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""lc - short front end to agent/loop/portable-py/loop_cli.py for the Claude Code flow.
+
+    bin/lc arm --root tasks/<task> --session <S>    point this checkout at one loop (writes tasks/.active-loop.json)
+    bin/lc where                                    print the armed loop and its phase
+    bin/lc disarm                                   remove the pointer (the ledger is untouched)
+    bin/lc <loop_cli command> [args]                e.g.  bin/lc next
+                                                          bin/lc receipt --actor A --token T --kind wiki --name "symptom: ..."
+
+Everything except arm/where/disarm is passed to loop_cli.py with --root/--session taken from the pointer.
+The hooks in .claude/hooks read the same pointer. One armed loop per checkout: one GPU, one advancer.
+"""
+import json, os, subprocess, sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLI = os.path.join(REPO, "agent", "loop", "portable-py", "loop_cli.py")
+PTR_DIR = os.environ.get("MI_LOOP_POINTER_DIR") or os.path.join(REPO, "tasks")  # env override: tests only
+PTR = os.path.join(PTR_DIR, ".active-loop.json")
+
+
+def fail(msg, code=2):
+    print(json.dumps({"ok": False, "error": msg}, ensure_ascii=False)); sys.exit(code)
+
+
+def pointer():
+    if not os.path.exists(PTR): fail("no loop armed in this checkout: bin/lc arm --root tasks/<task> --session <S>")
+    return json.load(open(PTR))
+
+
+def run(p, args, capture=False):
+    return subprocess.run([sys.executable, CLI, "--root", p["root"], "--session", p["session"], *args], capture_output=capture, text=True)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__); sys.exit(0)
+    if a[0] == "arm":
+        opt = dict(zip(a[1::2], a[2::2]))
+        if set(opt) != {"--root", "--session"}: fail("usage: bin/lc arm --root tasks/<task> --session <S>")
+        root = os.path.abspath(opt["--root"])
+        if not os.path.isdir(root): fail(f"task root {root} does not exist")
+        if os.path.exists(PTR):
+            old = json.load(open(PTR))
+            if (old["root"], old["session"]) != (root, opt["--session"]):
+                r = run(old, ["next"], capture=True)
+                try: phase = json.loads(r.stdout).get("phase")
+                except ValueError: phase = None
+                if phase not in (None, "done", "stopped"):
+                    fail(f"another loop is armed and still {phase}: {old['root']} session {old['session']}. "
+                         "Stop it (bin/lc stop --reason human_pause) or bin/lc disarm first.")
+        os.makedirs(os.path.dirname(PTR), exist_ok=True)
+        json.dump({"root": root, "session": opt["--session"]}, open(PTR, "w"), indent=1)
+        print(json.dumps({"ok": True, "armed": {"root": root, "session": opt["--session"]}, "pointer": PTR}, indent=1)); return
+    if a[0] == "disarm":
+        if os.path.exists(PTR): os.remove(PTR)
+        print(json.dumps({"ok": True, "armed": None})); return
+    p = pointer()
+    if a[0] == "where":
+        r = run(p, ["next"], capture=True)
+        try: nxt = json.loads(r.stdout)
+        except ValueError: nxt = {"ok": False, "error": (r.stdout + r.stderr)[:300]}
+        print(json.dumps({"ok": True, "armed": p, "next": nxt}, ensure_ascii=False, indent=1)); return
+    sys.exit(run(p, a).returncode)
+
+
+if __name__ == "__main__":
+    main()

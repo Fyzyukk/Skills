@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Bash(node:*)"
+    ],
+    "deny": [
+      "Edit(**/records/single-loop/**)",
+      "Write(**/records/single-loop/**)",
+      "Edit(**/records/sealed/**)",
+      "Write(**/records/sealed/**)",
+      "AskUserQuestion"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Grep|Glob|WebSearch|WebFetch|AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/gate-hook.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/stop-hook.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

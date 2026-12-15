@@ -1,0 +1,86 @@
+{
+  "_comment": [
+    "EXAMPLE hosts file for dsh_plugin/loop-driver.mjs. VERIFY EVERY COMMAND AGAINST YOUR INSTALLED CLI VERSION (`claude --help`, `codex exec --help`).",
+    "Keys under models must match the loop's confirmed optimizer_models / verification_models: \"provider/model\" exactly, or the model_identity.",
+    "Each command is an argv ARRAY, spawned with shell:false. Placeholders: {model} {model_arg} {provider} {route} {model_identity} {actor} {role} {brief_file} {prompt} {task_root} {session} {host_session}.",
+    "prompt: stdin = full prompt on stdin; arg = full prompt replaces {prompt}; file = prompt only in {brief_file} ({prompt} becomes a one-line kickoff naming that file).",
+    "Replace /ABS/PATH/TO/MI_Kernel_Agent with the absolute path of this checkout. Claude entries pass --disallowedTools AskUserQuestion: a headless actor has nobody to answer, so asking must be impossible (HUMAN_POLICY); verify the tool name against your Claude Code version. The tool allowlist is your authorization surface: GPU/profiler/build commands run only if you allow them here and in the Claude settings, and only after human G0/G1."
+  ],
+  "models": {
+    "anthropic/claude-opus-4-1": {
+      "_comment": "Claude Code headless, prompt on stdin. Flags checked with `claude --help` v2.1.268: -p, --model, --permission-mode, --allowedTools, --settings, --session-id, --output-format, --max-budget-usd. `--resume` in repair_command was NOT checked here; verify it. On Windows, `claude` must resolve to claude.exe: an npm `claude.cmd` shim cannot be spawned without a shell (use the absolute path to the native binary or to node + the CLI's .js entry).",
+      "command": [
+        "claude", "-p",
+        "--model", "{model_arg}",
+        "--permission-mode", "acceptEdits",
+        "--allowedTools", "Read,Grep,Glob,Edit,Write,Bash(node:*)",
+        "--disallowedTools", "AskUserQuestion",
+        "--settings", "/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/claude-code.settings.example.json",
+        "--session-id", "{host_session}",
+        "--output-format", "json",
+        "--max-budget-usd", "25"
+      ],
+      "repair_command": [
+        "claude", "-p",
+        "--model", "{model_arg}",
+        "--permission-mode", "acceptEdits",
+        "--allowedTools", "Read,Grep,Glob,Edit,Write,Bash(node:*)",
+        "--disallowedTools", "AskUserQuestion",
+        "--settings", "/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/claude-code.settings.example.json",
+        "--resume", "{host_session}",
+        "--output-format", "json",
+        "--max-budget-usd", "25"
+      ],
+      "model_arg": "opus",
+      "prompt": "stdin",
+      "cwd": "{task_root}",
+      "env": {},
+      "timeout_s": 7200,
+      "kill_grace_s": 15
+    },
+    "anthropic/claude-sonnet-4-5": {
+      "_comment": "Claude Code headless with the brief appended to the system prompt from a file; {prompt} is the kickoff line. --append-system-prompt-file is listed in the --bare docs of v2.1.268; verify it is accepted with -p in your version. The verifier override adds --disallowedTools so it cannot edit code (the gate hook also refuses it).",
+      "command": [
+        "claude", "-p",
+        "--model", "{model_arg}",
+        "--permission-mode", "acceptEdits",
+        "--allowedTools", "Read,Grep,Glob,Edit,Write,Bash(node:*)",
+        "--disallowedTools", "AskUserQuestion",
+        "--settings", "/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/claude-code.settings.example.json",
+        "--append-system-prompt-file", "{brief_file}",
+        "--output-format", "json",
+        "{prompt}"
+      ],
+      "verifier": {
+        "command": [
+          "claude", "-p",
+          "--model", "{model_arg}",
+          "--permission-mode", "acceptEdits",
+          "--allowedTools", "Read,Grep,Glob,Write,Bash(node:*)",
+          "--disallowedTools", "Edit,MultiEdit,NotebookEdit,AskUserQuestion",
+          "--settings", "/ABS/PATH/TO/MI_Kernel_Agent/agent/loop/host-examples/claude-code.settings.example.json",
+          "--append-system-prompt-file", "{brief_file}",
+          "--output-format", "json",
+          "{prompt}"
+        ]
+      },
+      "model_arg": "sonnet",
+      "prompt": "file",
+      "timeout_s": 7200
+    },
+    "openai/gpt-5-codex": {
+      "_comment": "UNVERIFIED: Codex is not installed on the machine where this example was written. Check `codex exec --help` for -m/--model, --cd, --sandbox, --skip-git-repo-check and whether '-' reads the prompt from stdin. Codex has no Claude-style hooks: the gate is advisory there (the adapter tells the agent to call `gate`; `loop-cli check` audits afterwards).",
+      "command": [
+        "codex", "exec",
+        "-m", "{model_arg}",
+        "--cd", "{task_root}",
+        "--sandbox", "workspace-write",
+        "--skip-git-repo-check",
+        "-"
+      ],
+      "model_arg": "gpt-5-codex",
+      "prompt": "stdin",
+      "timeout_s": 7200
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "round": 1,
+  "prior_notes_sha": null,
+  "profiled_binary": {"kernel_commit": "<commit>", "code_object_sha256": "<sha256>"},
+  "gap": {"dispatch": "<① 派发损失,怎么量的>", "main_loop": "<② t_K 对 2048/SCLK>", "fixed": "<③ f / t_K>", "largest": "main_loop"},
+  "att_trace_ref": null,
+  "profile_directions": [
+    {"mechanism": "lds-read-latency", "observation": "<量到的数,如 ds_read_b128 latency 平均 9 周期>", "evidence": "records/evidence/r1/att_summary.txt"},
+    {"mechanism": "barrier-stall", "observation": "<量到的数>", "evidence": "records/evidence/r1/att_summary.txt"}
+  ],
+  "proposals": [
+    {
+      "name": "<一句话>",
+      "mechanism": "lds-read-latency",
+      "stage": "E",
+      "wiki_basis": [{"page": "gemm:05-lds-bank-conflict#3", "caveats": [], "fact": "<用到的原话或数>", "conflict": "none"}],
+      "estimate": {"upper_bound_fraction": 0.04, "how": "<上界怎么算的:最多拿回哪些周期>"},
+      "falsifier": "<什么结果说明它错了,如 SQ_LDS_BANK_CONFLICT 不降>",
+      "drop": false
+    }
+  ]
+}

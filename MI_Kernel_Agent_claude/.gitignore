@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# --- Bulk task & analysis artifacts (must never be committable) -------
+tasks/
+captures/
+analysis_out/
+profile_out/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.rar
+*.sqtt
+*.att
+*.rocpd
+*.rpd
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# --- Exception: skill vendor assets ARE tracked ----------------------
+# The rules above target capture OUTPUT. A profiling skill's bundled tool
+# is an INPUT: mi450-pm-capture and mi450-clock-control cannot run without
+# the AGT tarball, and *.tar.gz above would drop it silently.
+!skills/**/vendor/*.tar.gz
+!skills/**/bin/*
+# Also let through other skill binaries
+!skills/**/bin/**
+
+# Install receipt in destinations
+.kernel-wiki/
+.mi-kernel-wiki/
+
+# Build artifacts
+*.pdf
+*.pptx
+*.docx
+*.xlsx
+
+# Environment
+.env
+.venv/
+venv/
+
+# NOTE: This is an internal-only repository. All skill assets including
+# binaries (att-decode, librocprof-trace-decoder.so, vendor tarballs)
+# are committed. The public GitHub origin has been removed.
+
+# Collected session logs are bulk evidence: record them, do not commit them.
+logs/session-collect/

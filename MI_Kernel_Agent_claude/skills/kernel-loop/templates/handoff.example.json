@@ -1,0 +1,14 @@
+{
+  "kernel_commit": "<候选的 git commit>",
+  "code_object_sha256": "<单个 .co 的 sha256;多个 kid 时是 sha256sum 清单文件的 sha256>",
+  "code_object_manifest": "records/evidence/r1/co.sha256",
+  "targets_covered": ["<全部 bucket,和配置里的一致>"],
+  "candidates": [{"name": "<一句话>", "kernel_commit": "<commit>", "g1": "spill 0; vgpr 512; LDS 131072", "self_measured": "<自己量的数,未经 verifier>"}],
+  "round_notes": {
+    "tried": ["<做了什么 + 数字>"],
+    "falsified": ["<被证伪的假设 + 数字>"],
+    "open_questions": [],
+    "next_candidates": ["<下一轮值得试的,带估算>"],
+    "pointers": ["records/evidence/r1/att_summary.txt"]
+  }
+}

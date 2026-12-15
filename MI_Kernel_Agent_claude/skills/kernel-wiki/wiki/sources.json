@@ -1,0 +1,41 @@
+{
+  "_comment": [
+    "Which markdown files are the wiki of each architecture. Pages are SECTIONS of these files (see scripts/query.py); nothing is copied.",
+    "root is relative to skills/kernel-wiki. To add knowledge: edit the source skill, or add a file under wiki/<arch>/ and list it here.",
+    "caveat_markers: strings that mark a statement as inferred / uncalibrated in that source. A page containing one is returned with it under confidence.caveats.",
+    "symptom_tables: tables used by the 'symptom:' lookup. Column numbers are 0-based."
+  ],
+  "default_arch": "mi355",
+  "archs": {
+    "mi355": {
+      "aliases": ["mi350", "mi350x", "mi355x", "gfx950", "cdna4"],
+      "sources": [
+        {
+          "key": "gemm",
+          "root": "../mi355-gemm-optimization",
+          "files": ["SKILL.md", "references/*.md"],
+          "provenance": "mi355-gemm-optimization skill: aiter PR code and comments, gfx950 LLVM scheduling model, internal bandwidth notes. Statements marked 推断/模型 are not measured.",
+          "caveat_markers": ["推断", "未验证", "未在真实输出上验证", "建议值", "校准", "以计数器为准", "模型只用来筛"]
+        },
+        {
+          "key": "profiling",
+          "root": "../mi355-profiling",
+          "files": ["references/*.md"],
+          "provenance": "mi355-profiling skill: vendored from public AMD-AGI/GEAK@61222ab (Apache-2.0); not measured on this repository's hardware.",
+          "caveat_markers": ["unverified", "Unverified", "not measured", "UNVERIFIED"]
+        },
+        {
+          "key": "wiki",
+          "root": "wiki/mi355",
+          "files": ["*.md"],
+          "provenance": "kernel-wiki native page (corrections that passed review).",
+          "caveat_markers": ["open", "unresolved"]
+        }
+      ],
+      "symptom_tables": [
+        {"page": "gemm:SKILL#判定速查", "symptom": 0, "cause": 1},
+        {"page": "gemm:03-trace-analysis#4", "symptom": 0, "cause": 1, "fix": 2}
+      ]
+    }
+  }
+}
