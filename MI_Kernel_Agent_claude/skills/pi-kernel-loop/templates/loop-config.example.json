@@ -1,0 +1,34 @@
+{
+  "flow": "pi-serial",
+  "arch": "gfx1250",
+  "objective": "<approved family, exact kid, target and baseline commit>",
+  "optimizer_models": [{"provider": "<provider>", "model": "<exact-optimizer-id>"}],
+  "verification_models": [{"provider": "<provider>", "model": "<distinct-verifier-id>"}],
+  "max_workers": 0,
+  "targets": [
+    {"bucket": "<target-shape>", "max_ns": 0},
+    {"bucket": "<guard-shape>"}
+  ],
+  "bootstrap": {"max_attempts": 2},
+  "measurement_protocol": {
+    "testGraph": true,
+    "num_iters": 101,
+    "num_warmup": 2,
+    "num_rotate_args": 0,
+    "aiter_commit": "<perftest revision>",
+    "device": "<authorized device + mapping>",
+    "tolerance": "<approved correctness and guard thresholds>"
+  },
+  "max_rounds": 2,
+  "max_wall_seconds": 3600,
+  "repair_limit": 1,
+  "min_improvement_fraction": 0.01,
+  "min_wiki_receipts": 2,
+  "min_skill_receipts": 1,
+  "require_att_trace": false,
+  "handoff_required": ["kernel_commit", "code_object_path", "code_object_sha256"],
+  "sealed_paths": ["records/sealed"],
+  "readonly_paths": ["records/frozen/", "records/brief.md", "records/loop-config"],
+  "brief_file": "records/brief.md",
+  "approval_text": "<verbatim human approval for the exact revisions>"
+}

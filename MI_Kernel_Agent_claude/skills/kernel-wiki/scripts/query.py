@@ -146,10 +146,14 @@ def tokens(s):
     return out
 
 
-def expand(query):
+def expand(query, arch):
     """{token: weight}. Query tokens weigh 1; glossary synonyms of anything the query mentions weigh 0.5."""
     w = {t: 1.0 for t in tokens(query)}
-    try: groups = json.load(open(GLOSSARY, encoding="utf-8"))["groups"]
+    try:
+        with open(GLOSSARY, encoding="utf-8") as f:
+            glossary = json.load(f)
+        # Do not turn an unsupported TDM query on gfx950 into a generic 'load' hit.
+        groups = glossary["groups"] + glossary.get(arch, [])
     except (OSError, ValueError, KeyError): groups = []
     q = query.lower()
     for g in groups:
@@ -228,8 +232,8 @@ def table_rows(text):
     return rows[1:] if rows else []  # drop the header row
 
 
-def q_search(pages, query, top, nchar):
-    qw = expand(query)
+def q_search(pages, query, top, nchar, arch):
+    qw = expand(query, arch)
     if not qw: raise WikiError("empty query", 1)
     docs = [tokens(p["text"]) + 3 * tokens(p["title"]) + tokens(p["doc"]) for p in pages]
     sc = bm25(docs, qw)
@@ -248,8 +252,8 @@ def q_page(pages, ref, nchar):
     return out
 
 
-def q_symptom(pages, spec, query, top, nchar):
-    qw = expand(query)
+def q_symptom(pages, spec, query, top, nchar, arch):
+    qw = expand(query, arch)
     rows = []
     for t in spec.get("symptom_tables", []):
         page = next((p for p in pages if p["id"] == t["page"]), None)
@@ -310,9 +314,9 @@ def main(argv=None):
         elif a.page or q.lower().startswith("page:"):
             mode = "page"; q = a.page or q[5:]; res = q_page(pages, q, a.max_chars or 6000)
         elif a.symptom or q.lower().startswith("symptom:"):
-            mode = "symptom"; q = a.symptom or q[8:]; res = q_symptom(pages, spec, q, a.top, a.max_chars or 1500)
+            mode = "symptom"; q = a.symptom or q[8:]; res = q_symptom(pages, spec, q, a.top, a.max_chars or 1500, arch)
         else:
-            res = q_search(pages, q, a.top, a.max_chars or 1200)
+            res = q_search(pages, q, a.top, a.max_chars or 1200, arch)
         out = {"wiki": "kernel-wiki", "arch": arch, "mode": mode, "query": q, **res}
         if mode in ("search", "page", "symptom"): out["pages_searched"] = len(pages)
     except WikiError as e:

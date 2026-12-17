@@ -9,6 +9,7 @@
   "archs": {
     "mi355": {
       "aliases": ["mi350", "mi350x", "mi355x", "gfx950", "cdna4"],
+      "methods": {"optimizer": "mi355-gemm-optimization", "verifier": "mi355-profiling"},
       "sources": [
         {
           "key": "gemm",
@@ -35,6 +36,29 @@
       "symptom_tables": [
         {"page": "gemm:SKILL#判定速查", "symptom": 0, "cause": 1},
         {"page": "gemm:03-trace-analysis#4", "symptom": 0, "cause": 1, "fix": 2}
+      ]
+    },
+    "mi455": {
+      "aliases": ["mi450", "mi450x", "mi455x", "gfx1250", "cdna5"],
+      "methods": {"optimizer": "mi455-gemm-optimization", "verifier": "mi455-profiling"},
+      "sources": [
+        {
+          "key": "gemm1250",
+          "root": "../mi455-gemm-optimization",
+          "files": ["SKILL.md", "references/*.md"],
+          "provenance": "gfx1250 trial: CDNA 5 ISA, white paper, architecture and bandwidth reviews, MI450 OPUS / IOD walkthroughs (08-sources). Placement and dispatch are conditional examples, not ISA guarantees or benchmarks.",
+          "caveat_markers": ["推导", "假设", "模型", "待测", "上界", "近似", "未验证", "校准", "需另测", "未采集", "候选", "未核实", "图示", "教学版"]
+        },
+        {
+          "key": "profiling1250",
+          "root": "../mi455-profiling",
+          "files": ["SKILL.md", "references/*.md"],
+          "provenance": "gfx1250 trial: MI300→MI455X bandwidth review §01–05 and rocprofv3 options. Check event definitions on the target; not a capture.",
+          "caveat_markers": ["未在 GPU 运行", "未采集", "假设", "未提供", "待测", "校准", "候选", "未列出", "合成输入"]
+        }
+      ],
+      "symptom_tables": [
+        {"page": "gemm1250:07-optimization-loop#2", "symptom": 0, "cause": 1, "fix": 2}
       ]
     }
   }

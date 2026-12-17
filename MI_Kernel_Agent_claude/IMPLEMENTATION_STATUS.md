@@ -1,6 +1,8 @@
 # Implementation status
 
 Repository-level state. Component-level detail lives with each component.
+The upstream entries about `mi450-*`, Helios and private workflows below are
+not an inventory of this checkout. Those tools are not bundled here.
 
 **Not verified in this document**: no hardware benchmark, no CI run, and no
 claim that a component behaves as designed beyond the tests named below.
@@ -10,7 +12,9 @@ claim that a component behaves as designed beyond the tests named below.
 | Component | State | Evidence |
 |---|---|---|
 | `skills/kernel-wiki` | Working | Local test suite; corpus validation; corrections ledger active |
-| `skills/kernel-wiki` (branch `claude-code-flow`, mi355 only) | Trial, not admitted | Query layer over the two mi355 skills; 9 CPU tests; `--validate` clean; lexical retrieval; corrections ledger has no entries |
+| `skills/kernel-wiki` (local trial) | Trial, not admitted | Separate mi355 and mi455 sources; explicit `--arch gfx1250`, default unchanged. |
+| `skills/mi455-gemm-optimization`, `skills/mi455-profiling` | Trial, not admitted | ISA and product references, offline calculators, CO/ATT checks and PMC planning; no GPU performance measurements. |
+| `skills/pi-kernel-loop`, `loop_driver.py --pi` | Trial, not admitted | [Pi procedure and CPU tests](docs/pi-flow.md); no actual model-pair/GPU run. |
 | `skills/mi355-gemm-optimization` | Present, unverified here | User-authored from aiter PRs and internal bandwidth notes; scripts compile and are GPU-free; conclusions marked 推断 / 建议值 are not measured |
 | `skills/kernel-loop`, `.claude/`, `bin/lc` | Trial, not admitted | 3 CPU tests (templates through a bootstrap and a fan-out round; hooks on synthetic input); one host smoke test on Claude Code v2.1.331; no round with real models, nothing on a GPU. [docs/claude-code-flow.md](docs/claude-code-flow.md) |
 | `skills/mi450-pmc-collect` | Working | Used in real captures; silent failure modes documented in the skill |
@@ -64,8 +68,7 @@ currently lost when the run that found it ends.
   confidence label, not the existence of the page, is the claim.
 - **No agent-level evaluation exists**, so "the agent improved" is currently
   an assertion rather than a measurement.
-- **`AGENTS.md` does not reach a separate task workspace.** An agent started
-  from another checkout reads none of these invariants.
+- **A separate workspace does not automatically inherit `AGENTS.md`.** The Pi driver explicitly appends the agent's copy, but this is not a permissions boundary.
 
 ## Version drift to watch
 

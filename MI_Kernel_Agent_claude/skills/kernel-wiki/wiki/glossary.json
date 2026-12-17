@@ -42,5 +42,21 @@
     ["opus", "traits", "make_layout", "封装", "builtin", "wrapper"],
     ["small M", "小 M", "1×N", "B 直取"],
     ["throughput", "吞吐", "TFLOPS", "pipe busy"]
+  ],
+  "mi455": [
+    ["TDM", "tensor data mover", "tensor_load_to_lds", "tensor_store_from_lds", "张量搬运"],
+    ["tensorcnt", "s_wait_tensorcnt", "tensor wait"],
+    ["asynccnt", "s_wait_asynccnt", "global_load_async_to_lds"],
+    ["dscnt", "s_wait_dscnt", "ds_load_b128"],
+    ["split barrier", "s_barrier_signal", "s_barrier_wait", "到达"],
+    ["WMMA", "v_wmma", "矩阵指令"],
+    ["Wave32", "SIMD32", "波前"],
+    ["dense gemm", "普通 GEMM", "普通 OPUS GEMM", "单矩阵", "预排契约"],
+    ["多播", "组播", "multicast", "cluster", "工作组簇"],
+    ["persistent", "静态遍历", "长驻工作组"],
+    ["IOD-aware", "IOD", "权重放置", "跨域"],
+    ["cluster remap", "任务重映射", "置换", "remap"],
+    ["remote requests", "remote reads", "远端请求", "本地性"],
+    ["GL2C", "FCD", "外部流量"]
   ]
 }

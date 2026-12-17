@@ -1,0 +1,14 @@
+{
+  "name": "mi-kernel-skills",
+  "private": true,
+  "pi": {
+    "skills": [
+      "./MI_Kernel_Agent_claude/skills/mi455-gemm-optimization",
+      "./MI_Kernel_Agent_claude/skills/mi455-profiling",
+      "./MI_Kernel_Agent_claude/skills/kernel-wiki",
+      "./MI_Kernel_Agent_claude/skills/pi-kernel-loop",
+      "./MI_Kernel_Agent_claude/skills/mi355-gemm-optimization",
+      "./MI_Kernel_Agent_claude/skills/mi355-profiling"
+    ]
+  }
+}

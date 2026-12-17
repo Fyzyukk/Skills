@@ -1,9 +1,10 @@
 # MI Kernel Agent
 
-> **Public subset.** The hardware knowledge base, the collection skills, and
-> the internal workflow documents are not published here — they carry internal
-> material and live in a separate internal repository. What remains is the
-> agent's design and an opt-in, uninstalled continuity-guard prototype.
+> **Pi trial, not admitted.** Use [Pi quickstart](../README.md) or
+> [docs/pi-flow.md](docs/pi-flow.md). This checkout has separate gfx950 and
+> gfx1250 methods and a shared wiki. It does **not** include the upstream
+> internal `mi450-*` collectors, full wiki, or private workflows. The Pi
+> project package runs no agents on load. Publishing requires owner approval.
 
 > **Branch `claude-code-flow` (trial, not admitted).** Adds what the loop
 > needs to run inside Claude Code for MI355X / gfx950 GEMM: an mi355
@@ -56,6 +57,9 @@ itself.
 
 ## Layout
 
+Upstream design overview; some listed capabilities (including `mi450-*`,
+`rocprof-report` and `helios*`) are internal-only and absent from this checkout.
+
 ```
 ├── .claude/               ← Claude Code host: agents, hooks, settings, skill symlinks   [branch claude-code-flow]
 ├── bin/lc                 ← front end to the portable ledger for the armed loop          [branch claude-code-flow]
@@ -66,7 +70,10 @@ itself.
 ├── improvements/          ← changes to the agent, and what was admitted [reserved]
 ├── evidence/              ← run and capture records                    [reserved]
 ├── skills/                ← capabilities
-│   ├── kernel-wiki/       ← knowledge: architecture, counters, methodology (this branch: mi355 query layer only)
+│   ├── kernel-wiki/       ← separate mi355 and mi455 indexes (default mi355)
+│   ├── pi-kernel-loop/    ← Pi root procedure, roles and templates (pi-serial)
+│   ├── mi455-gemm-optimization/ ← gfx1250 Wave32, WMMA, TDM, budgets and offline checks
+│   ├── mi455-profiling/   ← gfx1250 bandwidth migration and counter planning
 │   ├── kernel-loop/       ← root procedure for the single loop in Claude Code
 │   ├── mi355-gemm-optimization/ ← gfx950 OPUS GEMM: hardware model, pipeline, symptom tables, check scripts
 │   ├── mi450-pmc-collect/ ← counter collection
@@ -98,10 +105,12 @@ They exist so the shape is visible before the content is.
 | Change the agent | [docs/rsi-loop.md](docs/rsi-loop.md) |
 | Analyze a capture | `docs/agent-flow.md` — internal, not published |
 | Run a multi-role kernel effort | [agent/](agent/README.md) |
+| Use Pi (gfx1250 or gfx950) | [docs/pi-flow.md](docs/pi-flow.md), then `/skill:pi-kernel-loop` for intake |
+| Port a GEMM to gfx1250 | [mi455-gemm-optimization](skills/mi455-gemm-optimization/SKILL.md) and [mi455-profiling](skills/mi455-profiling/SKILL.md) |
 | Run the single loop in Claude Code (gfx950 GEMM) | [docs/claude-code-flow.md](docs/claude-code-flow.md), then `/kernel-loop` |
 | Optimize a gfx950 GEMM kernel by hand | [skills/mi355-gemm-optimization/SKILL.md](skills/mi355-gemm-optimization/SKILL.md) |
 | Install the DSH team plugin | [dsh_plugin/README.md](dsh_plugin/README.md) |
-| Query hardware knowledge | mi355: [skills/kernel-wiki/SKILL.md](skills/kernel-wiki/SKILL.md) (branch `claude-code-flow`); other architectures — internal, not published |
+| Query hardware knowledge | [kernel-wiki](skills/kernel-wiki/SKILL.md) with `--arch gfx1250` or `--arch gfx950` |
 | Browse aiter kernel sources by architecture and PR | `knowledge/aiter-kernel-zoo/` — internal, not published — inventory only, not validated Opus ports |
 | Decide how to measure a kernel | [skills/mi355-profiling/SKILL.md](skills/mi355-profiling/SKILL.md) |
 | Profile a kernel and write the diagnosis report | `skills/rocprof-report/SKILL.md` — internal, not published |

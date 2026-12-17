@@ -76,7 +76,8 @@ is not admission of it.
 | DSH team plugin and its install | [dsh_plugin/README.md](dsh_plugin/README.md) |
 | Single loop on hosts without Node ≥22 (python ledger + driver, trial) | [agent/loop/portable-py/README.md](agent/loop/portable-py/README.md) |
 | Single loop in Claude Code, gfx950 GEMM (trial, branch `claude-code-flow`) | [docs/claude-code-flow.md](docs/claude-code-flow.md); root procedure [skills/kernel-loop/SKILL.md](skills/kernel-loop/SKILL.md) |
-| Hardware knowledge | mi355: [skills/kernel-wiki/SKILL.md](skills/kernel-wiki/SKILL.md) on branch `claude-code-flow`, which therefore must not go to a public remote before the owner decides (first invariant above); other architectures — internal, not published |
+| Single loop in Pi, gfx1250 or gfx950 GEMM (trial) | [docs/pi-flow.md](docs/pi-flow.md); root procedure [skills/pi-kernel-loop/SKILL.md](skills/pi-kernel-loop/SKILL.md) |
+| Hardware knowledge | [kernel-wiki](skills/kernel-wiki/SKILL.md): use `--arch gfx1250` or `--arch gfx950`; do not publish before the owner decides (first invariant above). |
 
 **These invariants also need to reach the actual task workspace.** An agent
 started from a separate checkout does not read this file.

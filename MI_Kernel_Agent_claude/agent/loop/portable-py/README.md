@@ -10,6 +10,7 @@ Semantics follow [single-loop-portable.md](../single-loop-portable.md); this is 
 | `loop_cli.py` | ledger + gates (`init status next check settle assign-optimizer register-verifier finish-actor reopen-actor abandon-round receipt analyze handoff verdict gate decision stop resume new-window usage`) |
 | `loop_driver.py` | headless driver: `next` -> fresh host process per actor (hosts.json) -> `finish-actor`; repair via `reopen-actor` (same id, same model) |
 | [`claude-flow.md`](claude-flow.md) | `flow: claude-fanout`: one fixed optimizer model, registered fan-out workers, `round_notes` handoff across rounds |
+| [Pi flow](../../../docs/pi-flow.md) | `flow: pi-serial`, `loop_driver.py --pi` instead of `--hosts`: one fixed optimizer, a distinct verifier, fresh Pi processes, no workers. Pin `arch` to `gfx1250` or `gfx950`. |
 | `fake_host.py`, `test_loop.py` | CPU-only tests with a deterministic fake host: `python3 agent/loop/portable-py/test_loop.py` (13 pass, 2026-11-08) |
 
 Changes vs that prototype: approval prefix, targets, protocol, handoff fields, receipt minimums, readonly/sealed paths come from the
@@ -20,7 +21,7 @@ give `{"ok":false}` not a traceback; no `max_ns` target is no longer vacuously M
 
 Receipts: `receipt --kind wiki` runs `skills/kernel-wiki/scripts/query.py` and `--kind skill` reads `skills/<name>/SKILL.md` from the repo given by `--repo`. The tests that need receipts are skipped when `skills/kernel-wiki` is absent. On branch `claude-code-flow` an mi355 wiki is present, so they run (13 pass, 0 skipped, 2026-11-25). The architecture of a wiki receipt is `--arch`, else the config's `arch`, else the wiki's `default_arch`; when the config pins `arch`, a receipt for another architecture is refused. For Claude Code use `bin/lc` and [docs/claude-code-flow.md](../../../docs/claude-code-flow.md).
 
-Same limits as the portable doc: actor identity and model identity are self-reported, no OS isolation.
+With `pi-serial`, the ledger checks each role's architecture-specific skill and Pi shell model label, and binds the task brief, round notes, artifact and timing logs by hash. Use absolute artifact/log paths and keep every round's evidence. See the [Pi config template](../../../skills/pi-kernel-loop/templates/loop-config.example.json). Same limits as the portable doc: actor identity and model identity are self-reported, no OS isolation.
 
 ## Verification status (2026-11-08)
 
